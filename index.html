@@ -1,0 +1,899 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#0f172a">
+  <title>I Miei Libri • Leo Fin</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-light: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --green: #22c55e;
+      --green-bg: rgba(34, 197, 94, 0.16);
+      --yellow: #eab308;
+      --yellow-bg: rgba(234, 179, 8, 0.16);
+      --blue: #38bdf8;
+      --blue-bg: rgba(56, 189, 248, 0.16);
+      --purple: #c084fc;
+      --purple-bg: rgba(192, 132, 252, 0.16);
+      --danger: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 110px;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(15, 23, 42, 0.95);
+      backdrop-filter: blur(8px);
+      padding: 14px 16px;
+      border-bottom: 1px solid #334155;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.25rem;
+      letter-spacing: -0.3px;
+    }
+
+    .brand span {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .btn-pdf {
+      background: #f59e0b;
+      color: #0f172a;
+      border: none;
+      border-radius: 14px;
+      padding: 10px 14px;
+      font-weight: 800;
+      font-size: 0.9rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 4px 12px rgba(245, 158, 11, 0.25);
+    }
+
+    .btn-pdf:active {
+      transform: scale(0.96);
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      padding: 14px 16px 6px;
+    }
+
+    .tab-btn {
+      background: var(--card);
+      border: 2px solid transparent;
+      border-radius: 16px;
+      padding: 12px;
+      color: var(--text);
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      transition: 0.15s;
+    }
+
+    .tab-btn .top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      width: 100%;
+    }
+
+    .tab-btn .icon {
+      font-size: 1.35rem;
+    }
+
+    .tab-btn .count {
+      font-size: 1.15rem;
+      font-weight: 800;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.08);
+    }
+
+    .tab-btn .label {
+      font-weight: 700;
+      font-size: 0.92rem;
+    }
+
+    .tab-btn[data-status="pubblicato"].active {
+      border-color: var(--green);
+      background: var(--green-bg);
+    }
+    .tab-btn[data-status="revisione"].active {
+      border-color: var(--yellow);
+      background: var(--yellow-bg);
+    }
+    .tab-btn[data-status="caricare"].active {
+      border-color: var(--blue);
+      background: var(--blue-bg);
+    }
+    .tab-btn[data-status="idea"].active {
+      border-color: var(--purple);
+      background: var(--purple-bg);
+    }
+
+    .filters {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 10px 16px;
+      scrollbar-width: none;
+    }
+    .filters::-webkit-scrollbar { display: none; }
+
+    .chip {
+      background: var(--card);
+      color: var(--muted);
+      border: 1px solid #334155;
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .chip.active {
+      background: #f8fafc;
+      color: #0f172a;
+      border-color: #f8fafc;
+    }
+
+    .container {
+      padding: 8px 16px;
+    }
+
+    .shelf-title {
+      margin: 18px 0 10px;
+      font-size: 1rem;
+      color: #e2e8f0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border-bottom: 1px solid #334155;
+      padding-bottom: 6px;
+    }
+
+    .book-card {
+      background: var(--card);
+      border-radius: 18px;
+      padding: 14px;
+      margin-bottom: 12px;
+      border: 1px solid #334155;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .book-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .book-title {
+      margin: 0;
+      font-size: 1.08rem;
+      font-weight: 800;
+      line-height: 1.3;
+    }
+
+    .badge-cat {
+      font-size: 0.75rem;
+      font-weight: 700;
+      background: #334155;
+      color: #e2e8f0;
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .book-note {
+      margin: 0;
+      font-size: 0.9rem;
+      color: #cbd5e1;
+      line-height: 1.4;
+    }
+
+    .checklist {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+      background: rgba(15, 23, 42, 0.55);
+      padding: 10px;
+      border-radius: 12px;
+    }
+
+    .check-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .check-item input {
+      width: 22px;
+      height: 22px;
+      accent-color: var(--green);
+      cursor: pointer;
+    }
+
+    .card-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding-top: 4px;
+    }
+
+    .btn-small {
+      border: none;
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      background: #334155;
+      color: #f8fafc;
+    }
+
+    .btn-move {
+      background: var(--green);
+      color: #052e16;
+    }
+
+    .btn-del {
+      background: rgba(239, 68, 68, 0.18);
+      color: #fca5a5;
+      margin-left: auto;
+    }
+
+    .empty-box {
+      text-align: center;
+      padding: 36px 16px;
+      color: var(--muted);
+      background: var(--card);
+      border-radius: 18px;
+      border: 1px dashed #475569;
+      margin-top: 12px;
+    }
+
+    .footer-tools {
+      margin-top: 26px;
+      text-align: center;
+    }
+
+    .btn-reset-demo {
+      background: transparent;
+      border: 1px solid #475569;
+      color: var(--muted);
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    .fab-add {
+      position: fixed;
+      bottom: 18px;
+      left: 16px;
+      right: 16px;
+      background: #22c55e;
+      color: #052e16;
+      border: none;
+      border-radius: 18px;
+      padding: 16px;
+      font-size: 1.08rem;
+      font-weight: 900;
+      box-shadow: 0 10px 25px rgba(34, 197, 94, 0.35);
+      cursor: pointer;
+      z-index: 25;
+    }
+
+    .fab-add:active {
+      transform: scale(0.98);
+    }
+
+    /* Finestra aggiungi / modifica */
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.82);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 50;
+    }
+
+    .modal-bg.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background: #1e293b;
+      width: 100%;
+      max-width: 520px;
+      border-radius: 24px 24px 0 0;
+      padding: 20px 18px 28px;
+      border-top: 1px solid #475569;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .modal-box h2 {
+      margin: 0;
+      font-size: 1.2rem;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field label {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: #cbd5e1;
+    }
+
+    .field input, .field select, .field textarea {
+      background: #0f172a;
+      border: 1px solid #475569;
+      border-radius: 12px;
+      padding: 12px;
+      color: #f8fafc;
+      font-size: 1rem;
+    }
+
+    .modal-btns {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 6px;
+    }
+
+    .btn-cancel {
+      background: #334155;
+      color: #f8fafc;
+      border: none;
+      border-radius: 14px;
+      padding: 14px;
+      font-weight: 700;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+
+    .btn-save {
+      background: #22c55e;
+      color: #052e16;
+      border: none;
+      border-radius: 14px;
+      padding: 14px;
+      font-weight: 900;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+
+    /* Stampa PDF pulita */
+    #print-area {
+      display: none;
+    }
+
+    @media print {
+      body {
+        background: #ffffff;
+        color: #000000;
+        padding: 0;
+      }
+      header, .tabs, .filters, .container, .fab-add, .modal-bg {
+        display: none !important;
+      }
+      #print-area {
+        display: block !important;
+        padding: 20px;
+        color: #000;
+      }
+      #print-area h1 {
+        font-size: 22px;
+        margin-bottom: 4px;
+        border-bottom: 2px solid #000;
+        padding-bottom: 6px;
+      }
+      #print-area h2 {
+        font-size: 16px;
+        margin-top: 18px;
+        background: #f1f5f9;
+        padding: 6px 10px;
+      }
+      #print-area ul {
+        padding-left: 18px;
+      }
+      #print-area li {
+        margin-bottom: 6px;
+        font-size: 13px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      <h1>📚 I Miei Libri</h1>
+      <span>Autore: Leo Fin</span>
+    </div>
+    <button class="btn-pdf" onclick="salvaPDF()">📄 Salva PDF</button>
+  </header>
+
+  <section class="tabs">
+    <button class="tab-btn active" data-status="pubblicato" onclick="cambiaScheda('pubblicato')">
+      <div class="top-row">
+        <span class="icon">✅</span>
+        <span class="count" id="cnt-pubblicato">0</span>
+      </div>
+      <span class="label">Libri Pronti</span>
+    </button>
+
+    <button class="tab-btn" data-status="revisione" onclick="cambiaScheda('revisione')">
+      <div class="top-row">
+        <span class="icon">⏳</span>
+        <span class="count" id="cnt-revisione">0</span>
+      </div>
+      <span class="label">In Controllo</span>
+    </button>
+
+    <button class="tab-btn" data-status="caricare" onclick="cambiaScheda('caricare')">
+      <div class="top-row">
+        <span class="icon">🚀</span>
+        <span class="count" id="cnt-caricare">0</span>
+      </div>
+      <span class="label">Da Mettere Online</span>
+    </button>
+
+    <button class="tab-btn" data-status="idea" onclick="cambiaScheda('idea')">
+      <div class="top-row">
+        <span class="icon">💡</span>
+        <span class="count" id="cnt-idea">0</span>
+      </div>
+      <span class="label">Nuove Idee</span>
+    </button>
+  </section>
+
+  <div class="filters" id="category-filters"></div>
+
+  <main class="container">
+    <div id="books-list"></div>
+
+    <div class="footer-tools">
+      <button class="btn-reset-demo" onclick="svuotaEsempi()">🗑️ Cancella tutti i libri di esempio</button>
+    </div>
+  </main>
+
+  <button class="fab-add" onclick="apriFinestra()">+ Aggiungi Libro o Idea</button>
+
+  <!-- Finestra Inserimento / Modifica -->
+  <div class="modal-bg" id="modal">
+    <div class="modal-box">
+      <h2 id="modal-title">Nuovo Libro o Idea</h2>
+      <input type="hidden" id="edit-id">
+
+      <div class="field">
+        <label>Titolo del libro o dell'idea</label>
+        <input type="text" id="inp-title" placeholder="Es. In viaggio senza paracadute">
+      </div>
+
+      <div class="field">
+        <label>Scaffale (Categoria)</label>
+        <select id="inp-cat" onchange="controllaNuovaCat()">
+          <option value="Storie e Romanzi">Storie e Romanzi</option>
+          <option value="Libri da Colorare">Libri da Colorare</option>
+          <option value="Cruciverba">Cruciverba</option>
+          <option value="Libri per Bambini">Libri per Bambini</option>
+          <option value="__nuova__">+ Crea nuovo scaffale...</option>
+        </select>
+        <input type="text" id="inp-new-cat" placeholder="Scrivi il nome del nuovo scaffale" style="display:none; margin-top:6px;">
+      </div>
+
+      <div class="field">
+        <label>A che punto è?</label>
+        <select id="inp-status">
+          <option value="idea">💡 Nuova Idea</option>
+          <option value="caricare">🚀 Da Mettere Online</option>
+          <option value="revisione">⏳ In Controllo (Revisione)</option>
+          <option value="pubblicato">✅ Libro Pronto (Pubblicato)</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>Nota veloce (facoltativa)</label>
+        <textarea id="inp-note" rows="2" placeholder="Appunti, formato, prezzo o idee..."></textarea>
+      </div>
+
+      <div class="modal-btns">
+        <button class="btn-cancel" onclick="chiudiFinestra()">Annulla</button>
+        <button class="btn-save" onclick="salvaLibro()">Salva</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Area dedicata alla generazione PDF -->
+  <div id="print-area"></div>
+
+  <script>
+    const STORAGE_KEY = 'leofin_libri_v1';
+
+    const DATI_ESEMPIO = [
+      {
+        id: '1',
+        title: 'In viaggio senza paracadute (Italiano)',
+        category: 'Storie e Romanzi',
+        status: 'pubblicato',
+        note: '22 capitoli • Cartaceo ed eBook su Amazon KDP',
+        checks: { pagine: true, copertina: true, parole: true }
+      },
+      {
+        id: '2',
+        title: 'Orsetto - Bold & Easy Coloring Book',
+        category: 'Libri da Colorare',
+        status: 'pubblicato',
+        note: 'Formato 8.5 x 11 pollici • Linee spesse facili da colorare',
+        checks: { pagine: true, copertina: true, parole: true }
+      },
+      {
+        id: '3',
+        title: 'Cruciverba Italiani - 29 Giochi',
+        category: 'Cruciverba',
+        status: 'pubblicato',
+        note: '26 schemi + 3 bonus + soluzioni finali',
+        checks: { pagine: true, copertina: true, parole: true }
+      },
+      {
+        id: '4',
+        title: 'The Crooked Olive Inn (English Edition)',
+        category: 'Storie e Romanzi',
+        status: 'revisione',
+        note: 'In attesa di ok definitivo da Amazon KDP',
+        checks: { pagine: true, copertina: true, parole: true }
+      },
+      {
+        id: '5',
+        title: 'I Racconti della Mamma',
+        category: 'Storie e Romanzi',
+        status: 'caricare',
+        note: 'Ricordi d’infanzia da sistemare prima dell’invio',
+        checks: { pagine: true, copertina: false, parole: false }
+      },
+      {
+        id: '6',
+        title: 'Libro Illustrato 3 Episodi per Bimbi',
+        category: 'Libri per Bambini',
+        status: 'idea',
+        note: 'Storia corta con disegni grandi e testo semplice',
+        checks: { pagine: false, copertina: false, parole: false }
+      }
+    ];
+
+    let libri = [];
+    let schedaAttiva = 'pubblicato';
+    let filtroCategoria = 'Tutte';
+
+    function caricaDati() {
+      const salvati = localStorage.getItem(STORAGE_KEY);
+      if (salvati) {
+        libri = JSON.parse(salvati);
+      } else {
+        libri = DATI_ESEMPIO;
+        salvaDati();
+      }
+    }
+
+    function salvaDati() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(libri));
+    }
+
+    function cambiaScheda(stato) {
+      schedaAttiva = stato;
+      filtroCategoria = 'Tutte';
+      document.querySelectorAll('.tab-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.status === stato);
+      });
+      aggiornaSchermo();
+    }
+
+    function aggiornaContatori() {
+      ['pubblicato', 'revisione', 'caricare', 'idea'].forEach(st => {
+        const n = libri.filter(l => l.status === st).length;
+        document.getElementById('cnt-' + st).textContent = n;
+      });
+    }
+
+    function aggiornaFiltriCategoria() {
+      const box = document.getElementById('category-filters');
+      const libriScheda = libri.filter(l => l.status === schedaAttiva);
+      const categorie = ['Tutte', ...new Set(libriScheda.map(l => l.category))];
+
+      if (categorie.length <= 2) {
+        box.innerHTML = '';
+        return;
+      }
+
+      box.innerHTML = categorie.map(cat => `
+        <button class="chip ${filtroCategoria === cat ? 'active' : ''}" onclick="impostaFiltro('${cat.replace(/'/g, "\\'")}')">
+          ${cat}
+        </button>
+      `).join('');
+    }
+
+    function impostaFiltro(cat) {
+      filtroCategoria = cat;
+      aggiornaSchermo();
+    }
+
+    function aggiornaSchermo() {
+      aggiornaContatori();
+      aggiornaFiltriCategoria();
+
+      const listaBox = document.getElementById('books-list');
+      let filtrati = libri.filter(l => l.status === schedaAttiva);
+
+      if (filtroCategoria !== 'Tutte') {
+        filtrati = filtrati.filter(l => l.category === filtroCategoria);
+      }
+
+      if (filtrati.length === 0) {
+        listaBox.innerHTML = `
+          <div class="empty-box">
+            <div style="font-size:2rem; margin-bottom:8px;">📭</div>
+            <strong>Nessun libro qui dentro</strong><br>
+            Tocca il pulsante verde qui sotto per aggiungerne uno!
+          </div>
+        `;
+        return;
+      }
+
+      // Se siamo nei Libri Pronti e vediamo "Tutte", raggruppiamo per Scaffale
+      if (schedaAttiva === 'pubblicato' && filtroCategoria === 'Tutte') {
+        const gruppi = {};
+        filtrati.forEach(l => {
+          if (!gruppi[l.category]) gruppi[l.category] = [];
+          gruppi[l.category].push(l);
+        });
+
+        listaBox.innerHTML = Object.keys(gruppi).map(cat => `
+          <h3 class="shelf-title">📂 ${cat} (${gruppi[cat].length})</h3>
+          ${gruppi[cat].map(creaCardHTML).join('')}
+        `).join('');
+      } else {
+        listaBox.innerHTML = filtrati.map(creaCardHTML).join('');
+      }
+    }
+
+    function creaCardHTML(libro) {
+      const prossimo = {
+        idea: { stato: 'caricare', testo: '🚀 Porta a Da Mettere Online' },
+        caricare: { stato: 'revisione', testo: '⏳ Manda in Controllo' },
+        revisione: { stato: 'pubblicato', testo: '✅ Segna come Pronto!' },
+        pubblicato: null
+      }[libro.status];
+
+      const checklistHTML = libro.status === 'caricare' ? `
+        <div class="checklist">
+          <label class="check-item">
+            <input type="checkbox" ${libro.checks?.pagine ? 'checked' : ''} onchange="spuntaCheck('${libro.id}', 'pagine')">
+            <span>Pagine interne pronte</span>
+          </label>
+          <label class="check-item">
+            <input type="checkbox" ${libro.checks?.copertina ? 'checked' : ''} onchange="spuntaCheck('${libro.id}', 'copertina')">
+            <span>Copertina pronta</span>
+          </label>
+          <label class="check-item">
+            <input type="checkbox" ${libro.checks?.parole ? 'checked' : ''} onchange="spuntaCheck('${libro.id}', 'parole')">
+            <span>Titolo e parole magiche pronti</span>
+          </label>
+        </div>
+      ` : '';
+
+      return `
+        <div class="book-card">
+          <div class="book-header">
+            <h4 class="book-title">${libro.title}</h4>
+            <span class="badge-cat">${libro.category}</span>
+          </div>
+          ${libro.note ? `<p class="book-note">${libro.note}</p>` : ''}
+          ${checklistHTML}
+          <div class="card-actions">
+            ${prossimo ? `<button class="btn-small btn-move" onclick="spostaStato('${libro.id}', '${prossimo.stato}')">${prossimo.testo}</button>` : ''}
+            <button class="btn-small" onclick="modificaLibro('${libro.id}')">✏️ Modifica</button>
+            <button class="btn-small btn-del" onclick="eliminaLibro('${libro.id}')">🗑️</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function spuntaCheck(id, campo) {
+      const libro = libri.find(l => l.id === id);
+      if (!libro) return;
+      if (!libro.checks) libro.checks = {};
+      libro.checks[campo] = !libro.checks[campo];
+      salvaDati();
+    }
+
+    function spostaStato(id, nuovoStato) {
+      const libro = libri.find(l => l.id === id);
+      if (!libro) return;
+      libro.status = nuovoStato;
+      salvaDati();
+      aggiornaSchermo();
+    }
+
+    function eliminaLibro(id) {
+      if (!confirm('Vuoi davvero cancellare questo libro?')) return;
+      libri = libri.filter(l => l.id !== id);
+      salvaDati();
+      aggiornaSchermo();
+    }
+
+    function svuotaEsempi() {
+      if (!confirm('Vuoi cancellare tutti i libri presenti per iniziare da zero con i tuoi?')) return;
+      libri = [];
+      salvaDati();
+      aggiornaSchermo();
+    }
+
+    function aggiornaSelectCategorie(selezionata = 'Storie e Romanzi') {
+      const base = ['Storie e Romanzi', 'Libri da Colorare', 'Cruciverba', 'Libri per Bambini'];
+      const extra = libri.map(l => l.category);
+      const tutte = [...new Set([...base, ...extra])];
+
+      const sel = document.getElementById('inp-cat');
+      sel.innerHTML = tutte.map(c => `<option value="${c}">${c}</option>`).join('') +
+        `<option value="__nuova__">+ Crea nuovo scaffale...</option>`;
+
+      if (tutte.includes(selezionata)) {
+        sel.value = selezionata;
+      }
+      document.getElementById('inp-new-cat').style.display = 'none';
+      document.getElementById('inp-new-cat').value = '';
+    }
+
+    function controllaNuovaCat() {
+      const sel = document.getElementById('inp-cat');
+      const inp = document.getElementById('inp-new-cat');
+      inp.style.display = sel.value === '__nuova__' ? 'block' : 'none';
+      if (sel.value === '__nuova__') inp.focus();
+    }
+
+    function apriFinestra() {
+      document.getElementById('modal-title').textContent = 'Nuovo Libro o Idea';
+      document.getElementById('edit-id').value = '';
+      document.getElementById('inp-title').value = '';
+      document.getElementById('inp-note').value = '';
+      document.getElementById('inp-status').value = schedaAttiva;
+      aggiornaSelectCategorie();
+      document.getElementById('modal').classList.add('open');
+    }
+
+    function modificaLibro(id) {
+      const libro = libri.find(l => l.id === id);
+      if (!libro) return;
+      document.getElementById('modal-title').textContent = 'Modifica Libro';
+      document.getElementById('edit-id').value = libro.id;
+      document.getElementById('inp-title').value = libro.title;
+      document.getElementById('inp-note').value = libro.note || '';
+      document.getElementById('inp-status').value = libro.status;
+      aggiornaSelectCategorie(libro.category);
+      document.getElementById('modal').classList.add('open');
+    }
+
+    function chiudiFinestra() {
+      document.getElementById('modal').classList.remove('open');
+    }
+
+    function salvaLibro() {
+      const id = document.getElementById('edit-id').value;
+      const title = document.getElementById('inp-title').value.trim();
+      if (!title) {
+        alert('Scrivi prima il titolo del libro o dell’idea!');
+        return;
+      }
+
+      let category = document.getElementById('inp-cat').value;
+      if (category === '__nuova__') {
+        category = document.getElementById('inp-new-cat').value.trim() || 'Altri Libri';
+      }
+
+      const status = document.getElementById('inp-status').value;
+      const note = document.getElementById('inp-note').value.trim();
+
+      if (id) {
+        const libro = libri.find(l => l.id === id);
+        if (libro) {
+          libro.title = title;
+          libro.category = category;
+          libro.status = status;
+          libro.note = note;
+        }
+      } else {
+        libri.unshift({
+          id: Date.now().toString(),
+          title,
+          category,
+          status,
+          note,
+          checks: { pagine: false, copertina: false, parole: false }
+        });
+      }
+
+      salvaDati();
+      chiudiFinestra();
+      cambiaScheda(status);
+    }
+
+    function salvaPDF() {
+      const oggi = new Date().toLocaleDateString('it-IT');
+      const sezioni = [
+        { key: 'pubblicato', titolo: '✅ LIBRI PRONTI (PUBBLICATI)' },
+        { key: 'revisione', titolo: '⏳ IN CONTROLLO (REVISIONE)' },
+        { key: 'caricare', titolo: '🚀 DA METTERE ONLINE' },
+        { key: 'idea', titolo: '💡 NUOVE IDEE' }
+      ];
+
+      let html = `<h1>📚 Catalogo Libri - Leo Fin</h1><p>Aggiornato al ${oggi} • Totale: ${libri.length}</p>`;
+
+      sezioni.forEach(sez => {
+        const elenco = libri.filter(l => l.status === sez.key);
+        html += `<h2>${sez.titolo} (${elenco.length})</h2>`;
+        if (elenco.length === 0) {
+          html += `<p><em>Nessun libro in questa sezione.</em></p>`;
+        } else {
+          html += `<ul>`;
+          elenco.forEach(l => {
+            html += `<li><strong>${l.title}</strong> [${l.category}]${l.note ? ' — ' + l.note : ''}</li>`;
+          });
+          html += `</ul>`;
+        }
+      });
+
+      document.getElementById('print-area').innerHTML = html;
+      window.print();
+    }
+
+    caricaDati();
+    aggiornaSchermo();
+  </script>
+</body>
+</html>
